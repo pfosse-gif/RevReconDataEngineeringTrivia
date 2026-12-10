@@ -121,7 +121,16 @@ If the tunnel command is blocked on a work network, use the Render steps below b
 Render deploys from GitHub, GitLab, or Bitbucket. This project may be sitting in a private Cursor repo, so the one-time setup is: put the code on GitHub, then point Render at it.
 
 1. Create a free GitHub account if you need one, and create a new empty repository. Leave it empty. Skip the generated README, so the repository has no commits yet.
-2. In this project folder, publish the code. Replace the URL with the one GitHub shows you:
+2. In this project folder, send the code to that repository. Replace the URL with the one GitHub shows you.
+
+If this folder is already a git project (it has a `.git` directory):
+
+```bash
+git remote add github https://github.com/YOUR-NAME/the-daily-recon.git
+git push -u github HEAD:main
+```
+
+If you downloaded a zip and there is no `.git` directory:
 
 ```bash
 git init
@@ -131,8 +140,6 @@ git branch -M main
 git remote add origin https://github.com/YOUR-NAME/the-daily-recon.git
 git push -u origin main
 ```
-
-If `git init` says the folder is already a git repo, skip that line and the `git commit` line if `git status` is clean, then run the `remote` and `push` lines. If `origin` is already taken, use `github` as the remote name instead of `origin`.
 
 3. Sign up at [render.com](https://render.com).
 4. In the Render dashboard, choose **New → Blueprint**.
