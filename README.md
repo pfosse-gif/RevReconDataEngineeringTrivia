@@ -116,46 +116,29 @@ If the tunnel command is blocked on a work network, use the Render steps below b
 
 ### Leave a stable link up for free
 
-[Render](https://render.com) can host this on a free web service. A free Render account does not require a credit card. The service sleeps after about 15 minutes of quiet and wakes in about a minute when someone opens it. Open the host link a couple of minutes before the meeting so it is awake. Keep the host tab open during the game so the show stays awake.
+The game is on GitHub at [github.com/pfosse-gif/RevReconDataEngineeringTrivia](https://github.com/pfosse-gif/RevReconDataEngineeringTrivia). [Render](https://render.com) can host it on a free web service. A free Render account does not require a credit card. The service sleeps after about 15 minutes of quiet and wakes in about a minute when someone opens it. Open the host link a couple of minutes before the meeting so it is awake. Keep the host tab open during the game so the show stays awake.
 
-Render deploys from GitHub, GitLab, or Bitbucket. This project may be sitting in a private Cursor repo, so the one-time setup is: put the code on GitHub, then point Render at it.
+`render.yaml` in the repo root is a Render blueprint for that free web service. The server listens on `process.env.PORT`, which Render sets, and on all network interfaces.
 
-1. Create a free GitHub account if you need one, and create a new empty repository. Leave it empty. Skip the generated README, so the repository has no commits yet.
-2. In this project folder, send the code to that repository. Replace the URL with the one GitHub shows you.
+**Exact settings when you create the service**
 
-If this folder is already a git project (it has a `.git` directory):
+| Setting | Value |
+| --- | --- |
+| Type | Web service |
+| Runtime | Node |
+| Plan | Free |
+| Build command | `npm install` |
+| Start command | `npm start` |
+| Branch | `main` |
 
-```bash
-git remote add github https://github.com/YOUR-NAME/the-daily-recon.git
-git push -u github HEAD:main
-```
+1. Sign up at [render.com](https://render.com).
+2. In the Render dashboard, choose **New → Blueprint**.
+3. Connect the GitHub repository `pfosse-gif/RevReconDataEngineeringTrivia`. Render reads `render.yaml`.
+4. When it asks for a plan, choose **Free**.
+5. Wait until the deploy says it is live. Open the service URL. It ends in `.onrender.com`.
+6. Choose **Host the show** and share that browser window.
 
-If you downloaded a zip and there is no `.git` directory:
-
-```bash
-git init
-git add .
-git commit -m "The Daily Recon"
-git branch -M main
-git remote add origin https://github.com/YOUR-NAME/the-daily-recon.git
-git push -u origin main
-```
-
-3. Sign up at [render.com](https://render.com).
-4. In the Render dashboard, choose **New → Blueprint**.
-5. Connect the GitHub repository. Render reads `render.yaml` from it.
-6. When it asks for a plan, choose **Free**.
-7. Wait until the deploy says it is live. Open the service URL. It ends in `.onrender.com`.
-8. Choose **Host the show** and share that browser window.
-
-If you would rather click through a web service instead of a blueprint:
-
-- Runtime: **Node**
-- Build command: `npm install`
-- Start command: `npm start`
-- Instance type: **Free**
-
-The app listens on the port Render provides. Nothing else has to be set.
+If you create a **Web Service** by hand instead of a blueprint, use the same settings: runtime **Node**, build command **`npm install`**, start command **`npm start`**, instance type **Free**, branch **`main`**. Nothing else has to be set.
 
 After a quiet stretch, the first person to open the link may see a short loading page. That is the free service waking up. Create the room after it is awake, then share the code.
 
