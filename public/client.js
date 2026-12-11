@@ -2,7 +2,10 @@ const CIRC = 2 * Math.PI * 52;
 const CATEGORIES = [
   ["snowflake", "Snowflake"],
   ["data", "Data engineering"],
+  ["sql", "SQL"],
   ["medicaid", "Claims and care"],
+  ["general", "General"],
+  ["holiday", "Holiday"],
   ["thisorthat", "Pick a side"],
 ];
 
@@ -54,7 +57,7 @@ function renderHome() {
         <section class="board hero">
           <p class="eyebrow">Medicaid revenue recon · data engineering</p>
           ${wordmarkHTML("wordmark-hero")}
-          <p class="deck">A 20-minute icebreaker for a small team on a Teams call. One person shares the host screen. Everyone else joins on a phone, with a name and a fun fact.</p>
+          <p class="deck">A 50-minute icebreaker for a small team on a Teams call. One person shares the host screen. Everyone else joins on a phone, with a name and a fun fact.</p>
           <div class="hero-actions">
             <button class="btn btn-gold" type="button" data-action="create-room">Host the show</button>
             <a class="btn btn-navy" href="/how-to">How to play</a>
@@ -88,14 +91,17 @@ function renderHowTo() {
             <li><span class="step-num">1</span><div><strong>One screen, many phones.</strong> The host shares this game in Teams. Everyone else opens the link or scans the QR code.</div></li>
             <li><span class="step-num">2</span><div><strong>Name and a fun fact.</strong> Something true and light: a hobby, a hometown quirk, a harmless hill you will die on.</div></li>
             <li><span class="step-num">3</span><div><strong>Answer on your phone.</strong> The shared screen shows the question, the countdown, and who has locked in.</div></li>
-            <li><span class="step-num">4</span><div><strong>Five rounds, about 15 to 20 minutes.</strong> The host moves the show. The Close crowns a winner and gives everyone a title.</div></li>
+            <li><span class="step-num">4</span><div><strong>Eight rounds, about 50 minutes</strong> with a full crew. The host moves the show. The Close crowns a winner and gives everyone a title.</div></li>
           </ol>
           <h2>The rounds</h2>
           <ul class="round-list">
             <li><strong>Pick a Side.</strong> This or that. No wrong answers.</li>
             <li><strong>Warehouse Warmup.</strong> Snowflake and data engineering.</li>
+            <li><strong>Query Bench.</strong> Everyday SQL.</li>
             <li><strong>Who Said It?</strong> Guess which teammate wrote each fun fact.</li>
             <li><strong>Claims &amp; Care.</strong> Public Medicaid and healthcare-finance facts.</li>
+            <li><strong>Around the Table.</strong> Light general knowledge.</li>
+            <li><strong>Holiday Window.</strong> A gentle turn through the winter holidays.</li>
             <li><strong>Lightning Close.</strong> A faster mix. Streaks matter.</li>
           </ul>
           <h2>Scoring</h2>

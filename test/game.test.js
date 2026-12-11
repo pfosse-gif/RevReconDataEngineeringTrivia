@@ -7,9 +7,11 @@ import {
   buildQueue,
   configure,
   newRoom,
+  plannedSeconds,
   removePlayer,
   resetShow,
   reveal,
+  RUNTIME,
   sidePoints,
   skip,
   startGame,
@@ -25,7 +27,7 @@ test("the built-in bank is large enough and well formed", () => {
   for (const question of questions) {
     assert.equal(ids.has(question.id), false, question.id);
     ids.add(question.id);
-    assert.ok(["snowflake", "data", "medicaid", "thisorthat"].includes(question.category));
+    assert.ok(["snowflake", "data", "sql", "medicaid", "general", "holiday", "thisorthat"].includes(question.category));
     assert.ok(question.prompt.length >= 8 && question.prompt.length <= 280);
     assert.ok(question.choices.length >= 2 && question.choices.length <= 6);
     for (const choice of question.choices) assert.ok(choice.length > 0 && choice.length <= 180);
@@ -43,8 +45,62 @@ test("the built-in bank is large enough and well formed", () => {
   const counts = Object.groupBy(questions, (question) => question.category);
   assert.ok(counts.snowflake.length >= 12);
   assert.ok(counts.data.length >= 8);
+  assert.ok(counts.sql.length >= 8);
   assert.ok(counts.medicaid.length >= 12);
+  assert.ok(counts.general.length >= 6);
+  assert.ok(counts.holiday.length >= 6);
   assert.ok(counts.thisorthat.length >= 10);
+});
+
+test("a full crew is planned for about 50 minutes and every round loads", () => {
+  const room = newRoom("long-show");
+  for (let i = 0; i < 8; i += 1) {
+    const joined = addPlayer(room, { name: `Player ${i + 1}`, funFact: `Fact ${i + 1} is a harmless hobby` });
+    joined.player.connected = true;
+  }
+  const seconds = plannedSeconds(room);
+  assert.ok(seconds >= 48 * 60 && seconds <= 52 * 60, `planned ${seconds}s`);
+  assert.equal(startGame(room, 1_000).ok, true);
+  const titles = [];
+  const seen = new Set();
+  let guard = 0;
+  while (room.phase !== "finale" && guard < 220) {
+    guard += 1;
+    if (room.phase === "intro") {
+      titles.push(room.intro.title);
+      advance(room, room.questionStartedAt || 1_000);
+      continue;
+    }
+    if (room.phase === "reveal") {
+      advance(room, 5_000 + guard);
+      continue;
+    }
+    const question = room.current;
+    assert.equal(seen.has(question.id), false);
+    seen.add(question.id);
+    assert.equal(room.endsAt - room.questionStartedAt, question.seconds * 1000);
+    assert.ok(question.seconds >= 18);
+    for (const player of room.players) {
+      if (question.kind === "fact" && question.authorId === player.id) continue;
+      const choice = question.kind === "thisorthat" ? 0 : 0;
+      submitAnswer(room, player.id, choice, room.questionStartedAt + 400);
+    }
+    assert.equal(reveal(room, room.questionStartedAt + 800).ok, true);
+  }
+  assert.equal(room.phase, "finale");
+  assert.deepEqual(titles, [
+    "Pick a Side",
+    "Warehouse Warmup",
+    "Query Bench",
+    "Who Said It?",
+    "Claims & Care",
+    "Around the Table",
+    "Holiday Window",
+    "Lightning Close",
+  ]);
+  assert.ok(room.players.some((player) => player.score > 0));
+  assert.equal(RUNTIME.discussSeconds, 20);
+  assert.equal(titles.length, 8);
 });
 
 test("speed points and streaks", () => {
@@ -146,7 +202,7 @@ test("a full show hides answers until the reveal and scores the crew", () => {
   assert.equal(startGame(room, 10_000).ok, true);
   const seen = [];
   let guard = 0;
-  while (room.phase !== "finale" && guard < 80) {
+  while (room.phase !== "finale" && guard < 220) {
     guard += 1;
     if (room.phase === "intro" || room.phase === "reveal") {
       advance(room, 20_000 + guard);

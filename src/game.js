@@ -12,9 +12,20 @@ export const MAX_PLAYERS = 10;
 export const CATEGORY_LABELS = {
   snowflake: "Snowflake",
   data: "Data engineering",
+  sql: "SQL",
   medicaid: "Claims and care",
+  general: "General",
+  holiday: "Holiday",
   thisorthat: "Pick a side",
   facts: "Who said it?",
+};
+
+// Planned show: countdown, plus a short intro per round and time to reveal and react.
+export const RUNTIME = {
+  welcomeSeconds: 90,
+  finaleSeconds: 60,
+  introSeconds: 18,
+  discussSeconds: 20,
 };
 
 const ADJECTIVES = [
@@ -57,8 +68,8 @@ export function defaultSettings() {
         title: "Pick a Side",
         blurb:
           "Quick preferences. There is no wrong answer. You score for playing, with a little extra for speed and for landing with the majority.",
-        count: 6,
-        seconds: 15,
+        count: 8,
+        seconds: 22,
         max: 17,
       },
       {
@@ -66,9 +77,18 @@ export function defaultSettings() {
         title: "Warehouse Warmup",
         blurb:
           "Snowflake features and the everyday craft of data engineering. Correct answers score. Faster answers score more. Streaks multiply, up to double.",
-        count: 7,
-        seconds: 20,
+        count: 9,
+        seconds: 28,
         max: 20,
+      },
+      {
+        id: "query",
+        title: "Query Bench",
+        blurb:
+          "Everyday SQL, the kind that shows up in a reconciliation. Same scoring as the warmup: correct, fast, and streaks multiply.",
+        count: 8,
+        seconds: 28,
+        max: 12,
       },
       {
         id: "facts",
@@ -76,7 +96,7 @@ export function defaultSettings() {
         blurb:
           "Fun facts from the lobby. Guess the teammate. If a fact is yours, sit tight. A spotlight bonus is coming your way.",
         count: 8,
-        seconds: 18,
+        seconds: 25,
         max: 10,
       },
       {
@@ -84,16 +104,34 @@ export function defaultSettings() {
         title: "Claims & Care",
         blurb:
           "Public Medicaid and healthcare-finance knowledge. No member data, and nothing from inside a company's systems.",
-        count: 6,
-        seconds: 20,
+        count: 8,
+        seconds: 28,
         max: 19,
+      },
+      {
+        id: "table",
+        title: "Around the Table",
+        blurb:
+          "Light general knowledge, just to change the channel. Correct answers score, and the explanation is there if the room wants to linger.",
+        count: 6,
+        seconds: 25,
+        max: 10,
+      },
+      {
+        id: "holiday",
+        title: "Holiday Window",
+        blurb:
+          "A short, gentle turn through the winter holidays. Public facts, nothing doctrinal, and the same scoring as the other trivia.",
+        count: 6,
+        seconds: 22,
+        max: 10,
       },
       {
         id: "lightning",
         title: "Lightning Close",
         blurb: "A shorter clock and the same scoring. Streaks are worth protecting.",
-        count: 6,
-        seconds: 12,
+        count: 8,
+        seconds: 18,
         max: 20,
       },
     ],
@@ -492,18 +530,28 @@ export function streakMultiplier(streak) {
   return Math.min(2, 1 + (streak - 1) * 0.25);
 }
 
-export function estimateMinutes(room) {
+export function plannedFactCount(room) {
   const factRound = room.settings.rounds.find((round) => round.id === "facts");
+  const planned = factRound?.count || 0;
+  if (room.players.length === 0) return planned;
   const authors = room.players.filter((player) => player.funFact).length;
-  const factCount = authors >= 2 ? Math.min(factRound?.count || 0, authors) : 0;
-  let seconds = 90;
+  return authors >= 2 ? Math.min(planned, authors) : 0;
+}
+
+export function plannedSeconds(room) {
+  const factCount = plannedFactCount(room);
+  let seconds = RUNTIME.welcomeSeconds;
   for (const round of room.settings.rounds) {
     const count = round.id === "facts" ? factCount : round.count;
     if (count <= 0) continue;
-    seconds += 15 + count * (round.seconds + 10);
+    seconds += RUNTIME.introSeconds + count * (round.seconds + RUNTIME.discussSeconds);
   }
-  seconds += 45;
-  return Math.max(1, Math.round(seconds / 60));
+  seconds += RUNTIME.finaleSeconds;
+  return seconds;
+}
+
+export function estimateMinutes(room) {
+  return Math.max(1, Math.round(plannedSeconds(room) / 60));
 }
 
 export function toView(room, viewer, now = Date.now()) {
@@ -622,6 +670,12 @@ export function buildQueue(room) {
     used,
   }).map((question) => bankCard(question, "trivia"));
 
+  const query = drawQuestions(room.questions, {
+    categories: ["sql"],
+    count: rounds.query?.count || 0,
+    used,
+  }).map((question) => bankCard(question, "trivia"));
+
   const factCards = factRound(room, rounds.facts);
 
   const claims = drawQuestions(room.questions, {
@@ -630,17 +684,32 @@ export function buildQueue(room) {
     used,
   }).map((question) => bankCard(question, "trivia"));
 
+  const table = drawQuestions(room.questions, {
+    categories: ["general"],
+    count: rounds.table?.count || 0,
+    used,
+  }).map((question) => bankCard(question, "trivia"));
+
+  const holiday = drawQuestions(room.questions, {
+    categories: ["holiday"],
+    count: rounds.holiday?.count || 0,
+    used,
+  }).map((question) => bankCard(question, "trivia"));
+
   const lightning = drawQuestions(room.questions, {
-    categories: ["snowflake", "data", "medicaid"],
+    categories: ["snowflake", "data", "sql", "medicaid", "general", "holiday"],
     count: rounds.lightning?.count || 0,
-    minimums: { snowflake: 1, data: 1, medicaid: 2 },
+    minimums: { snowflake: 1, sql: 1, medicaid: 1 },
     used,
   }).map((question) => bankCard(question, "trivia"));
 
   pushRound(plan, rounds.sides, sides);
   pushRound(plan, rounds.warehouse, warehouse);
+  pushRound(plan, rounds.query, query);
   pushRound(plan, rounds.facts, factCards);
   pushRound(plan, rounds.claims, claims);
+  pushRound(plan, rounds.table, table);
+  pushRound(plan, rounds.holiday, holiday);
   pushRound(plan, rounds.lightning, lightning);
 
   const queue = [];
@@ -961,15 +1030,15 @@ function primaryLabel(room) {
 
 function remainingMinutes(room, now) {
   if (room.phase === "lobby" || room.phase === "finale" || !room.queue.length) return null;
-  let seconds = 40;
+  let seconds = RUNTIME.finaleSeconds;
   if (room.phase === "question") {
     const left = room.pausedRemainingMs != null ? room.pausedRemainingMs : room.endsAt ? Math.max(0, room.endsAt - now) : 0;
-    seconds += left / 1000 + 10;
-  } else if (room.phase === "intro") seconds += 15;
-  else if (room.phase === "reveal") seconds += 8;
+    seconds += left / 1000 + RUNTIME.discussSeconds;
+  } else if (room.phase === "intro") seconds += RUNTIME.introSeconds;
+  else if (room.phase === "reveal") seconds += RUNTIME.discussSeconds;
   for (let i = room.cursor + 1; i < room.queue.length; i += 1) {
     const item = room.queue[i];
-    seconds += item.kind === "intro" ? 15 : item.question.seconds + 10;
+    seconds += item.kind === "intro" ? RUNTIME.introSeconds : item.question.seconds + RUNTIME.discussSeconds;
   }
   return Math.max(1, Math.round(seconds / 60));
 }
@@ -1013,8 +1082,8 @@ function validateRounds(rounds, current) {
 
 function validateQuestions(questions) {
   if (!Array.isArray(questions)) return { ok: false, error: "Questions need to be a list." };
-  if (questions.length > 120) return { ok: false, error: "Keep the bank under 120 questions." };
-  const categories = new Set(["snowflake", "data", "medicaid", "thisorthat"]);
+  if (questions.length > 160) return { ok: false, error: "Keep the bank under 160 questions." };
+  const categories = new Set(["snowflake", "data", "sql", "medicaid", "general", "holiday", "thisorthat"]);
   const seen = new Set();
   const clean = [];
   for (const raw of questions) {

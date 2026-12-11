@@ -1,18 +1,21 @@
 # The Daily Recon
 
-A 20-minute icebreaker for a small team on a Microsoft Teams call. One person shares the host screen. Everyone else joins on a phone, types a name and a fun fact, and answers from there.
+A 50-minute icebreaker for a small team on a Microsoft Teams call. One person shares the host screen. Everyone else joins on a phone, types a name and a fun fact, and answers from there.
 
 It was made for a Medicaid revenue reconciliation data team that lives in Snowflake. The palette nods at that navy-and-warm-gray world. The gold is game-show lighting. This is an unofficial team game. It is not a Centene product, and it does not use the Centene logo. The trivia uses public facts only. Keep member data, patient data, and internal numbers out of custom questions and fun facts.
 
-Five rounds, built for a room of up to 10 people:
+Eight rounds, built for a room of up to 10 people. With a full Who Said It? round, the plan is about 50 minutes: each countdown, plus a short introduction and about 20 seconds to reveal and react.
 
-1. **Pick a Side** — this or that. There is no wrong answer.
-2. **Warehouse Warmup** — Snowflake and data engineering.
-3. **Who Said It?** — guess which teammate wrote each fun fact.
-4. **Claims & Care** — public Medicaid and healthcare-finance questions.
-5. **Lightning Close** — a faster mix.
+1. **Pick a Side** — this or that. There is no wrong answer. 8 questions, 22 seconds each.
+2. **Warehouse Warmup** — Snowflake and data engineering. 9 questions, 28 seconds each.
+3. **Query Bench** — everyday SQL. 8 questions, 28 seconds each.
+4. **Who Said It?** — guess which teammate wrote each fun fact. Up to 8 questions, 25 seconds each.
+5. **Claims & Care** — public Medicaid and healthcare-finance questions. 8 questions, 28 seconds each.
+6. **Around the Table** — light general knowledge. 6 questions, 25 seconds each.
+7. **Holiday Window** — a gentle winter-holiday turn. 6 questions, 22 seconds each.
+8. **Lightning Close** — a faster mix. 8 questions, 18 seconds each.
 
-The built-in bank has **72 questions** (17 this-or-that, 23 Snowflake, 13 data engineering, 19 Medicaid and healthcare finance). A normal game uses a slice of them, so a second run the same day stays fresh. The host can turn questions off, edit them, or add their own before the show starts.
+The built-in bank has **98 questions** (17 this-or-that, 23 Snowflake, 13 data engineering, 10 SQL, 19 Medicaid and healthcare finance, 8 general, 8 holiday). A normal game uses a slice of them, so a second run the same day stays fresh. The host can turn questions off, edit them, or add their own before the show starts.
 
 ![Host lobby with the room code, QR code, and a one-minute how to play](docs/host-lobby.png)
 
@@ -36,7 +39,7 @@ This is the whole job. You share one browser window and press Next. You can also
 
 ### What to say when people arrive
 
-"Grab your phone, scan the QR code, and join. Add your name and a fun fact about you — a hobby, a hometown quirk, something light. Then watch this screen. You'll answer on your phone. Most rooms finish in 15 to 20 minutes."
+"Grab your phone, scan the QR code, and join. Add your name and a fun fact about you — a hobby, a hometown quirk, something light. Then watch this screen. You'll answer on your phone. With a full crew this runs about 50 minutes."
 
 Put the join link in the Teams chat as well, for anyone who would rather type than scan. **Copy join link** puts it on your clipboard.
 
@@ -58,13 +61,16 @@ Press the gold button to move on. The label changes: **Start round**, **Show ans
 
 The rounds, in order:
 
-| Round | What happens |
-| --- | --- |
-| Pick a Side | Quick preferences. Points for answering, a little more for speed, and a bonus for landing with the majority. |
-| Warehouse Warmup | Snowflake features and pipeline craft. Correct answers score. Faster answers score more. |
-| Who Said It? | The fun facts from the lobby. Guess the teammate. The author does not guess. |
-| Claims & Care | Public Medicaid and healthcare-finance language. |
-| Lightning Close | A shorter clock. Streaks are worth protecting. |
+| Round | Clock | What happens |
+| --- | --- | --- |
+| Pick a Side | 8 × 22 seconds | Quick preferences. Points for answering, a little more for speed, and a bonus for landing with the majority. |
+| Warehouse Warmup | 9 × 28 seconds | Snowflake features and pipeline craft. Correct answers score. Faster answers score more. |
+| Query Bench | 8 × 28 seconds | Everyday SQL. Same scoring as the warmup. |
+| Who Said It? | up to 8 × 25 seconds | The fun facts from the lobby. Guess the teammate. The author does not guess. |
+| Claims & Care | 8 × 28 seconds | Public Medicaid and healthcare-finance language. |
+| Around the Table | 6 × 25 seconds | Light general knowledge. |
+| Holiday Window | 6 × 22 seconds | A gentle turn through the winter holidays. |
+| Lightning Close | 8 × 18 seconds | A shorter clock. Streaks are worth protecting. |
 
 ### Scoring, if someone asks
 

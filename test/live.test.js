@@ -94,8 +94,11 @@ test("several players stay in sync through a short show", async () => {
       rounds: [
         { id: "sides", count: 1, seconds: 15 },
         { id: "warehouse", count: 1, seconds: 20 },
+        { id: "query", count: 1, seconds: 20 },
         { id: "facts", count: 3, seconds: 18 },
         { id: "claims", count: 1, seconds: 20 },
+        { id: "table", count: 1, seconds: 20 },
+        { id: "holiday", count: 1, seconds: 20 },
         { id: "lightning", count: 1, seconds: 12 },
       ],
     });
@@ -104,8 +107,10 @@ test("several players stay in sync through a short show", async () => {
     await until(hostBag, (state) => state.phase === "intro", "first intro");
 
     let sawFact = false;
-    for (let guard = 0; guard < 30 && hostBag.state.phase !== "finale"; guard += 1) {
+    const roundsSeen = new Set();
+    for (let guard = 0; guard < 50 && hostBag.state.phase !== "finale"; guard += 1) {
       if (hostBag.state.phase === "intro") {
+        roundsSeen.add(hostBag.state.intro.title);
         await emit(host, "advance");
         await until(hostBag, (state) => state.phase === "question", "question");
         continue;
@@ -137,6 +142,7 @@ test("several players stay in sync through a short show", async () => {
       }
     }
     assert.equal(hostBag.state.phase, "finale");
+    assert.equal(roundsSeen.size, 8);
     assert.equal(sawFact, true);
     assert.equal(hostBag.state.finale.rows.length, 3);
     assert.equal(playerBags[0].state.phase, "finale");
